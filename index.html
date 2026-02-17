@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>🌍 Last Flag Standing Lottery</title>
+<title>🌍 Last Flag Standing Lottery - Bottom Deposit</title>
 <style>
 body{
   margin:0;
@@ -19,7 +19,7 @@ body{
   max-width:400px;
   max-height:710px;
   margin:20px auto;
-  border-radius:50%;
+  border-radius:20px;
   border:3px solid white;
   overflow:hidden;
   background:#0a0f1f;
@@ -29,6 +29,19 @@ body{
   width:36px;
   height:26px;
   transition:all 0.5s ease;
+}
+#bottomLine{
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:100%;
+  height:60px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  justify-content:flex-start;
+  pointer-events:none;
+  z-index:500;
 }
 #centerShow{
   position:absolute;
@@ -68,6 +81,7 @@ body{
 <div>Remaining: <span id="remaining"></span></div>
 
 <div id="arena"></div>
+<div id="bottomLine"></div>
 
 <div id="centerShow">
   <img id="centerFlag">
@@ -134,6 +148,7 @@ const countries=[
 ];
 
 const arena=document.getElementById("arena");
+const bottomLine=document.getElementById("bottomLine");
 const centerFlag=document.getElementById("centerFlag");
 const countryName=document.getElementById("countryName");
 const nextComment=document.getElementById("nextCountryComment");
@@ -143,6 +158,7 @@ let flagsElements=[];
 // CREATE FLAGS
 function createFlags(){
   arena.innerHTML="";
+  bottomLine.innerHTML="";
   flagsElements=[];
   countries.forEach(c=>{
     const f=document.createElement("img");
@@ -151,9 +167,9 @@ function createFlags(){
     f.dataset.name=c.name;
     f.dataset.code=c.code;
     f.style.left=Math.random()*(arena.offsetWidth-36)+"px";
-    f.style.top=Math.random()*(arena.offsetHeight-26)+"px";
+    f.style.top=Math.random()*(arena.offsetHeight-86)+"px"; // leave space for bottom line
     arena.appendChild(f);
-    flagsElements.push({el:f, dx:(Math.random()-0.5)*3, dy:(Math.random()-0.5)*3});
+    flagsElements.push({el:f, dx:(Math.random()-0.5)*4, dy:(Math.random()-0.5)*4});
   });
   document.getElementById("remaining").innerText=flagsElements.length;
 }
@@ -164,14 +180,14 @@ function animateFlags(){
     let left=parseFloat(f.el.style.left)+f.dx;
     let top=parseFloat(f.el.style.top)+f.dy;
     if(left<0 || left>arena.offsetWidth-36) f.dx*=-1;
-    if(top<0 || top>arena.offsetHeight-26) f.dy*=-1;
+    if(top<0 || top>arena.offsetHeight-86) f.dy*=-1;
     f.el.style.left=parseFloat(f.el.style.left)+f.dx+"px";
     f.el.style.top=parseFloat(f.el.style.top)+f.dy+"px";
   });
   requestAnimationFrame(animateFlags);
 }
 
-// REMOVE FLAGS ONE BY ONE
+// REMOVE FLAGS TO BOTTOM
 function removeFlagsSequentially(){
   if(flagsElements.length<=1){
     showWinner(flagsElements[0].el.dataset);
@@ -179,11 +195,16 @@ function removeFlagsSequentially(){
   }
   const removeIndex=Math.floor(Math.random()*flagsElements.length);
   const removed=flagsElements.splice(removeIndex,1)[0];
-  removed.el.style.transform="scale(0)";
-  removed.el.style.opacity="0";
-  setTimeout(()=>arena.removeChild(removed.el),500);
+
+  // move to bottom line
+  removed.el.style.transition="all 0.3s linear";
+  removed.el.style.top="auto";
+  removed.el.style.bottom="0px";
+  removed.el.style.left="0px";
+  bottomLine.appendChild(removed.el);
+
   document.getElementById("remaining").innerText=flagsElements.length;
-  setTimeout(removeFlagsSequentially, 500); // next remove
+  setTimeout(removeFlagsSequentially, 300); // fast removal
 }
 
 // SHOW WINNER
@@ -195,7 +216,7 @@ function showWinner(winner){
   nextComment.innerText="Next round soon...";
   nextComment.style.display="block";
   document.getElementById("winSound").play();
-  setTimeout(()=>startLottery(),5000); // 5 sec wait, then restart
+  setTimeout(()=>startLottery(),5000); // restart after 5 sec
 }
 
 // START LOTTERY
